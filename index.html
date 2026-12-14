@@ -50,6 +50,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .ln{display:grid;grid-template-columns:minmax(140px,1.2fr) 62px minmax(0,2fr) 92px 100px 26px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--line)}
 .ln .d{font-size:12.5px;color:var(--mute)}
 .ln .pu,.ln .st{text-align:right;font-variant-numeric:tabular-nums}
+.ln input.pu{width:100%}
 .x{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;line-height:1}
 .x:hover{color:var(--acc)}
 .cols{display:grid;grid-template-columns:minmax(140px,1.2fr) 62px minmax(0,2fr) 92px 100px 26px;gap:6px;font-size:12px;color:var(--mute);padding-bottom:2px}
@@ -109,12 +110,13 @@ var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.catalog)S=seed();
 var warned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;var w=document.getElementById("warn");if(w)w.hidden=false}}}
+function pr(l){return l.p!=null?l.p:cat(l.item).price}
 function cat(id){return S.catalog.filter(function(c){return c.id===id})[0]||{name:"",desc:"Elegí un artículo del catálogo.",price:0}}
 function money(n){try{return new Intl.NumberFormat("es-AR",{style:"currency",currency:S.meta.mon}).format(n)}catch(e){return n.toFixed(2)}}
 function walk(a){var cur=S;for(var i=0;i<a.length-2;i+=2){cur=cur[map[a[i]]][+a[i+1]]}return[cur[map[a[a.length-2]]],+a[a.length-1]]}
 function get(p){var r=walk(p.split("."));return r[0][r[1]]}
 function opts(sel){return'<option value="">Elegir artículo</option>'+S.catalog.map(function(c){return'<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(c.name)+"</option>"}).join("")}
-function line(p,l){var c=cat(l.item);return'<div class="ln"><select data-p="'+p+'" data-f="item" aria-label="Artículo">'+opts(l.item)+'</select><input class="q" type="number" min="0" step="1" value="'+l.qty+'" data-p="'+p+'" data-f="qty" aria-label="Cantidad"><span class="d">'+esc(c.desc)+'</span><span class="pu" data-pu="'+p+'"></span><b class="st" data-st="'+p+'"></b><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar" aria-label="Quitar línea">×</button></div>'}
+function line(p,l){var c=cat(l.item);return'<div class="ln"><select data-p="'+p+'" data-f="item" aria-label="Artículo">'+opts(l.item)+'</select><input class="q" type="number" min="0" step="1" value="'+l.qty+'" data-p="'+p+'" data-f="qty" aria-label="Cantidad"><span class="d">'+esc(c.desc)+'</span><input class="pu" type="number" min="0" step="0.01" value="'+pr(l)+'" data-p="'+p+'" data-f="p" aria-label="Precio unitario"><b class="st" data-st="'+p+'"></b><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar" aria-label="Quitar línea">×</button></div>'}
 var COLS='<div class="cols"><span>Artículo</span><span>Cant.</span><span>Descripción</span><span>Precio unit.</span><span>Subtotal</span><span></span></div>';
 function obst(o,i){
   var p="o."+i;
@@ -146,7 +148,7 @@ function render(){
 function q(sel){return document.querySelector(sel)}
 function calc(){
   var so=0,sx=0;
-  function ln(p,l){var c=cat(l.item),t=l.qty*c.price,a=q('[data-pu="'+p+'"]'),b=q('[data-st="'+p+'"]');if(a)a.textContent=money(c.price);if(b)b.textContent=money(t);return t}
+  function ln(p,l){var t=l.qty*pr(l),b=q('[data-st="'+p+'"]');if(b)b.textContent=money(t);return t}
   S.obst.forEach(function(o,i){o.vars.forEach(function(v,j){var s=0;v.lines.forEach(function(l,k){s+=ln("o."+i+".v."+j+".l."+k,l)});var vt=v.qty*s;so+=vt;var e=q('[data-vt="o.'+i+".v."+j+'"]');if(e)e.textContent=money(vt)})});
   S.extras.forEach(function(l,k){sx+=ln("x."+k,l)});
   var sn=so+sx,iv=sn*S.iva/100;
@@ -162,7 +164,7 @@ root.addEventListener("change",function(e){
   var t=e.target;
   if(t.dataset.img){var file=t.files[0];if(!file)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);get(t.dataset.img).img=c.toDataURL("image/jpeg",0.78);save();render()};im.src=fr.result};fr.readAsDataURL(file);return}
   if(!t.dataset.f)return;
-  setv(t);save();
+  setv(t);if(t.dataset.f==="item")delete get(t.dataset.p).p;save();
   if(t.tagName==="SELECT"||t.dataset.p.charAt(0)==="k")render();else calc();
 });
 document.addEventListener("click",function(e){
@@ -181,7 +183,7 @@ document.addEventListener("click",function(e){
 });
 var wasPv=false;
 function pm(n){return money(n).replace(/[\u00a0\u202f]/g," ")}
-function sumL(v){return v.lines.reduce(function(a,l){return a+l.qty*cat(l.item).price},0)}
+function sumL(v){return v.lines.reduce(function(a,l){return a+l.qty*pr(l)},0)}
 function makePdf(){
   var J=window.jspdf,msg=q("#pdfmsg");
   if(!J||!J.jsPDF){if(msg)msg.textContent="No se pudo cargar el generador de PDF. Revisá la conexión y recargá la página.";return}
@@ -212,7 +214,7 @@ function makePdf(){
   var tbl={margin:{left:M,right:M,top:16,bottom:26},theme:"grid",styles:{fontSize:8.5,cellPadding:1.8,lineColor:[207,219,232],lineWidth:0.1,textColor:INK,valign:"middle"},
     headStyles:{fillColor:NV,textColor:[255,255,255],fontStyle:"bold"},
     columnStyles:{0:{cellWidth:42,fontStyle:"bold"},2:{cellWidth:14,halign:"center"},3:{cellWidth:25,halign:"right"},4:{cellWidth:27,halign:"right"}}};
-  function lineRow(l){var c=cat(l.item);return[c.name,c.desc,String(l.qty),pm(c.price),pm(l.qty*c.price)]}
+  function lineRow(l){var c=cat(l.item);return[c.name,c.desc,String(l.qty),pm(pr(l)),pm(l.qty*pr(l))]}
   var so=0,sx=0;
   S.obst.forEach(function(o){
     var iw=0,ih=0;
@@ -236,7 +238,7 @@ function makePdf(){
   if(S.extras.length){
     need(40);
     doc.setFont("helvetica","bold");doc.setFontSize(13);ink();doc.text("Extras",M,y);y+=3;
-    doc.autoTable(Object.assign({startY:y,head:head,body:S.extras.map(function(l){sx+=l.qty*cat(l.item).price;return lineRow(l)})},tbl));
+    doc.autoTable(Object.assign({startY:y,head:head,body:S.extras.map(function(l){sx+=l.qty*pr(l);return lineRow(l)})},tbl));
     y=doc.lastAutoTable.finalY+9;
   }
   var sn=so+sx,iv=sn*S.iva/100,tt=sn+iv;
