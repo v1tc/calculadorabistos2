@@ -2,24 +2,25 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Presupuestos BISTOS</title>
+<title>Presupuestos BISTOS Jumping Fences</title>
 <meta name="claude:search" content="Generador de presupuestos para BISTOS, taller de obstáculos de salto ecuestre. Se carga el render o la foto de cada obstáculo, se eligen artículos de un catálogo con descripción y precio, y la página calcula subtotales, IVA y total. Funciona como una planilla de cotización con vista previa para imprimir. Los datos quedan guardados en el navegador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&family=Figtree:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#f3f4f0;--card:#fff;--ink:#1d2420;--mute:#667068;--line:#d6dad3;--acc:#c8352b;--acc-ink:#fff;--soft:#e9ece5;
+:root{--bg:#f3f7fb;--card:#fff;--ink:#0b1030;--mute:#5a6684;--line:#cfdbe8;--acc:#1c3f8f;--acc-ink:#fff;--soft:#e6eff8;--navy:#1c3f8f;--blue:#0a8bd9;--sky:#5db4e8;--brand:#000080;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141815;--card:#1c211d;--ink:#e9ebe6;--mute:#98a29a;--line:#343b35;--acc:#e5564b;--acc-ink:#141815;--soft:#252b26}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#141815;--card:#1c211d;--ink:#e9ebe6;--mute:#98a29a;--line:#343b35;--acc:#e5564b;--acc-ink:#141815;--soft:#252b26}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1226;--card:#111b36;--ink:#e8eefb;--mute:#93a3c6;--line:#26365e;--acc:#4aa8e8;--acc-ink:#07122b;--soft:#182647;--navy:#2b58bd;--brand:#9db8ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1226;--card:#111b36;--ink:#e8eefb;--mute:#93a3c6;--line:#26365e;--acc:#4aa8e8;--acc-ink:#07122b;--soft:#182647;--navy:#2b58bd;--brand:#9db8ff}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
-h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;margin:0}
+h1,h2,h3{font-family:Orbitron,Figtree,sans-serif;margin:0}
 .top{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
-.brand h1{font-size:54px;font-weight:800;letter-spacing:-1px;line-height:1}
-.brand p{margin:2px 0 10px;color:var(--mute)}
-.pole{height:12px;border-radius:6px;margin:16px 0 22px;background:repeating-linear-gradient(90deg,var(--acc) 0 44px,var(--card) 44px 88px);border:1px solid var(--line)}
+.brand h1{font-size:44px;font-weight:800;letter-spacing:5px;line-height:1.05;color:var(--brand)}
+.brand p{margin:4px 0 12px;color:var(--brand);font:16px "Share Tech Mono",monospace;letter-spacing:3px}
+.pole{height:5px;border-radius:3px;margin:16px 0 22px;background:linear-gradient(90deg,var(--navy) 0 20%,var(--blue) 20% 40%,var(--sky) 40% 60%,var(--blue) 60% 80%,var(--navy) 80% 100%)}
+.wave{display:block;width:100%;height:clamp(44px,9vw,120px)}.wave.b{transform:rotate(180deg)}.w1{fill:var(--navy)}.w2{fill:var(--blue)}.w3{fill:var(--sky)}
 input,select,textarea,button{font:inherit;color:inherit}
 input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
@@ -29,7 +30,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .meta{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px 12px;min-width:min(100%,320px)}
 .meta .wide{grid-column:1/-1}
 .sec{display:flex;justify-content:space-between;align-items:center;margin:30px 0 10px;gap:10px;flex-wrap:wrap}
-.sec h2{font-size:22px}
+.sec h2{font-size:17px;letter-spacing:1px;color:var(--brand)}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
 .btn:hover{background:var(--soft)}
 .btn.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
@@ -40,7 +41,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .ph img{width:100%;height:100%;object-fit:contain;background:#fff}
 .ob-b{padding:12px 14px;min-width:0}
 .ob-h{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.ob-h input{font:800 20px "Bricolage Grotesque",Figtree,sans-serif;flex:1}
+.ob-h input{font:800 16px Orbitron,Figtree,sans-serif;flex:1}
 .var{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .var-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
 .var-h .vn{font-weight:700;width:150px}
@@ -56,11 +57,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .tot{margin-left:auto;max-width:360px;display:grid;gap:6px;margin-top:18px}
 .tot div{display:flex;justify-content:space-between;gap:12px}
-.tot .g{font:800 26px "Bricolage Grotesque",Figtree,sans-serif;border-top:2px solid var(--ink);padding-top:6px}
+.tot .g{font:800 22px Orbitron,Figtree,sans-serif;border-top:2px solid var(--ink);padding-top:6px}
 .tot input{width:70px;text-align:right}
 textarea{width:100%;min-height:130px;resize:vertical}
 details{margin-top:30px}
-summary{cursor:pointer;font:600 22px "Bricolage Grotesque",Figtree,sans-serif}
+summary{cursor:pointer;font:600 17px Orbitron,Figtree,sans-serif}
 .kr{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2.4fr) 100px 26px;gap:6px;margin-bottom:6px}
 .hint{color:var(--mute);font-size:13px;margin:6px 0 12px}
 .empty{color:var(--mute);padding:10px 0}
@@ -73,7 +74,7 @@ summary{cursor:pointer;font:600 22px "Bricolage Grotesque",Figtree,sans-serif}
 .pv .var-h .vq{width:auto}
 @media print{.back{display:none!important}.no-pv{display:none!important}input,select,textarea{border-color:transparent;background:transparent;appearance:none}body{background:#fff}.ob,.box{break-inside:avoid}}
 @media (max-width:720px){
-.brand h1{font-size:42px}
+.brand h1{font-size:30px;letter-spacing:3px}
 .ob{grid-template-columns:1fr}.ph{border-right:0;border-bottom:1px solid var(--line)}
 .cols{display:none}
 .ln{grid-template-columns:1fr 64px 1fr 1fr 26px;grid-template-areas:"s s s s x" "q d d d d" "q pu pu st st"}
@@ -84,7 +85,9 @@ summary{cursor:pointer;font:600 22px "Bricolage Grotesque",Figtree,sans-serif}
 </head>
 <body>
 <button class="btn p back" data-act="pv" id="back">Volver a editar</button>
+<svg class="wave" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 20C300 60 700 0 1200 10V40C700 30 300 90 0 50Z"/><path class="w2" d="M0 50C300 90 700 30 1200 40V70C700 60 300 120 0 80Z"/><path class="w3" d="M0 80C300 120 700 60 1200 70V100C700 90 300 150 0 110Z"/></svg>
 <div class="wrap" id="app"></div>
+<svg class="wave b" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 20C300 60 700 0 1200 10V40C700 30 300 90 0 50Z"/><path class="w2" d="M0 50C300 90 700 30 1200 40V70C700 60 300 120 0 80Z"/><path class="w3" d="M0 80C300 120 700 60 1200 70V100C700 90 300 150 0 110Z"/></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
@@ -123,7 +126,7 @@ function render(){
   var m=S.meta;
   function f(k,l,t,cls){return'<label class="fld '+(cls||"")+'">'+l+'<input '+(t||"")+' value="'+esc(m[k])+'" data-p="m" data-f="'+k+'"></label>'}
   document.getElementById("app").innerHTML=
-  '<div class="top"><div class="brand"><h1>BISTOS</h1><p>Obstáculos de salto ecuestre</p><div class="stack">'+f("loc","Localidad")+f("tel","Teléfono")+f("mail","Email o Instagram")+'</div></div>'+
+  '<div class="top"><div class="brand"><h1>BISTOS</h1><p>Jumping Fences</p><div class="stack">'+f("loc","Localidad")+f("tel","Teléfono")+f("mail","Email o Instagram")+'</div></div>'+
   '<div class="meta">'+f("num","Presupuesto Nº")+f("fecha","Fecha",'type="date"')+f("val","Validez (días)",'type="number" min="0"')+
   '<label class="fld">Moneda<select data-p="m" data-f="mon"><option'+(m.mon==="USD"?" selected":"")+'>USD</option><option'+(m.mon==="ARS"?" selected":"")+'>ARS</option></select></label>'+f("cli","Cliente","",'wide')+'</div></div>'+
   '<div class="pole" aria-hidden="true"></div>'+
@@ -183,13 +186,18 @@ function makePdf(){
   var J=window.jspdf,msg=q("#pdfmsg");
   if(!J||!J.jsPDF){if(msg)msg.textContent="No se pudo cargar el generador de PDF. Revisá la conexión y recargá la página.";return}
   if(msg)msg.textContent="";
-  var doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,M=14,y=16,m=S.meta,ACC=[200,53,43],INK=[29,36,32],MUT=[102,112,104],GR=[233,236,229];
+  var doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,M=14,y=22,m=S.meta,NV=[28,63,143],BL=[10,139,217],SK=[93,180,232],BR=[0,0,128],INK=[11,16,48],MUT=[88,100,128],GR=[226,238,250];
   function ink(){doc.setTextColor(INK[0],INK[1],INK[2])}
   function mut(){doc.setTextColor(MUT[0],MUT[1],MUT[2])}
-  function need(h){if(y+h>282){doc.addPage();y=16}}
-  doc.setFont("helvetica","bold");doc.setFontSize(26);ink();doc.text("BISTOS",M,y+6);
+  function need(h){if(y+h>268){doc.addPage();y=16}}
+  function wv(base,t,A,ph,col){var st=2,n=Math.round(W/st),ln=[],i,f=function(x){return base+A*Math.sin(x/W*6.9115+ph)};doc.setFillColor(col[0],col[1],col[2]);
+    for(i=0;i<n;i++)ln.push([st,f((i+1)*st)-f(i*st)]);ln.push([0,t]);
+    for(i=n;i>0;i--)ln.push([-st,-(f(i*st)-f((i-1)*st))]);
+    doc.lines(ln,0,f(0),[1,1],"F",true)}
+  wv(3,3.4,2.5,0,NV);wv(6.4,3.4,2.5,0,BL);wv(9.8,3.4,2.5,0,SK);
+  doc.setFont("helvetica","bold");doc.setFontSize(26);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setCharSpace(1.6);doc.text("BISTOS",M,y+6);doc.setCharSpace(0);
+  doc.setFont("courier","bold");doc.setFontSize(11);doc.setCharSpace(0.8);doc.text("Jumping Fences",M,y+12);doc.setCharSpace(0);
   doc.setFont("helvetica","normal");doc.setFontSize(9);mut();
-  doc.text("Obstáculos de salto ecuestre",M,y+12);
   [m.loc,m.tel,m.mail].forEach(function(t,i){doc.text(String(t||""),M,y+17+i*4)});
   ink();doc.setFontSize(10);
   var fe=m.fecha?m.fecha.split("-").reverse().join("/"):"";
@@ -197,13 +205,12 @@ function makePdf(){
   if(m.cli)rt.push("Cliente: "+m.cli);
   rt.forEach(function(t,i){doc.text(t,W-M,y+3+i*5,{align:"right"})});
   y+=32;
-  for(var x=M,i=0;x<W-M;x+=10,i++){if(i%2===0){doc.setFillColor(ACC[0],ACC[1],ACC[2]);doc.rect(x,y,Math.min(10,W-M-x),3,"F")}}
-  doc.setDrawColor(214,218,211);doc.setLineWidth(0.2);doc.rect(M,y,W-2*M,3);
+  [NV,BL,SK,BL,NV].forEach(function(c,i){var sw=(W-2*M)/5;doc.setFillColor(c[0],c[1],c[2]);doc.rect(M+i*sw,y,sw,1.6,"F")});
   y+=11;
   doc.setFont("helvetica","bold");doc.setFontSize(13);ink();doc.text("PRESUPUESTO SET COMPLETO",M,y);y+=8;
   var head=[["Artículo","Descripción","Cant.","Precio unit.","Subtotal"]];
-  var tbl={margin:{left:M,right:M},theme:"grid",styles:{fontSize:8.5,cellPadding:1.8,lineColor:[214,218,211],lineWidth:0.1,textColor:INK,valign:"middle"},
-    headStyles:{fillColor:INK,textColor:[255,255,255],fontStyle:"bold"},
+  var tbl={margin:{left:M,right:M,top:16,bottom:26},theme:"grid",styles:{fontSize:8.5,cellPadding:1.8,lineColor:[207,219,232],lineWidth:0.1,textColor:INK,valign:"middle"},
+    headStyles:{fillColor:NV,textColor:[255,255,255],fontStyle:"bold"},
     columnStyles:{0:{cellWidth:42,fontStyle:"bold"},2:{cellWidth:14,halign:"center"},3:{cellWidth:25,halign:"right"},4:{cellWidth:27,halign:"right"}}};
   function lineRow(l){var c=cat(l.item);return[c.name,c.desc,String(l.qty),pm(c.price),pm(l.qty*c.price)]}
   var so=0,sx=0;
@@ -238,13 +245,13 @@ function makePdf(){
   [["Subtotal obstáculos",pm(so)],["Subtotal extras",pm(sx)],["Total sin IVA",pm(sn)],["IVA ("+S.iva+"%)",pm(iv)]].forEach(function(r){
     doc.setFont("helvetica","normal");doc.setFontSize(10);ink();doc.text(r[0],LX,y);doc.text(r[1],W-M,y,{align:"right"});y+=6});
   doc.setDrawColor(INK[0],INK[1],INK[2]);doc.setLineWidth(0.5);doc.line(LX,y-3,W-M,y-3);y+=3;
-  doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("TOTAL",LX,y);doc.text(pm(tt),W-M,y,{align:"right"});y+=12;
+  doc.setFont("helvetica","bold");doc.setFontSize(14);doc.setTextColor(BR[0],BR[1],BR[2]);doc.text("TOTAL",LX,y);doc.text(pm(tt),W-M,y,{align:"right"});y+=12;
   need(20);
   doc.setFont("helvetica","bold");doc.setFontSize(11);ink();doc.text("Condiciones comerciales",M,y);y+=6;
   doc.setFont("helvetica","normal");doc.setFontSize(9);
   doc.splitTextToSize(String(S.conds||"")+"\nValidez del presupuesto: "+m.val+" días desde la fecha de emisión.",W-2*M).forEach(function(t){need(5);doc.text(t,M,y);y+=4.5});
   var n=doc.getNumberOfPages();
-  for(var p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);mut();doc.text("BISTOS - "+String(m.loc||""),M,291);doc.text("Página "+p+" de "+n,W-M,291,{align:"right"})}
+  for(var p=1;p<=n;p++){doc.setPage(p);wv(279,3.2,2,1,SK);wv(282.2,3.2,2,1,BL);wv(285.4,9,2,1,NV);doc.setFont("helvetica","normal");doc.setFontSize(8);mut();doc.text("BISTOS Jumping Fences - "+String(m.loc||""),M,274);doc.text("Página "+p+" de "+n,W-M,274,{align:"right"})}
   doc.save(("Presupuesto-BISTOS-"+(m.num||"")+(m.cli?"-"+m.cli:"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\-]+/g,"_")+".pdf");
 }
 window.addEventListener("beforeprint",function(){wasPv=document.body.classList.contains("pv");document.body.classList.add("pv")});window.addEventListener("afterprint",function(){if(!wasPv)document.body.classList.remove("pv")});
