@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Presupuestos BISTOS</title>
+<meta name="claude:search" content="Generador de presupuestos para BISTOS, taller de obstáculos de salto ecuestre. Se carga el render o la foto de cada obstáculo, se eligen artículos de un catálogo con descripción y precio, y la página calcula subtotales, IVA y total. Funciona como una planilla de cotización con vista previa para imprimir. Los datos quedan guardados en el navegador.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f4f0;--card:#fff;--ink:#1d2420;--mute:#667068;--line:#d6dad3;--acc:#c8352b;--acc-ink:#fff;--soft:#e9ece5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141815;--card:#1c211d;--ink:#e9ebe6;--mute:#98a29a;--line:#343b35;--acc:#e5564b;--acc-ink:#141815;--soft:#252b26}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141815;--card:#1c211d;--ink:#e9ebe6;--mute:#98a29a;--line:#343b35;--acc:#e5564b;--acc-ink:#141815;--soft:#252b26}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;margin:0}
+.top{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
+.brand h1{font-size:54px;font-weight:800;letter-spacing:-1px;line-height:1}
+.brand p{margin:2px 0 10px;color:var(--mute)}
+.pole{height:12px;border-radius:6px;margin:16px 0 22px;background:repeating-linear-gradient(90deg,var(--acc) 0 44px,var(--card) 44px 88px);border:1px solid var(--line)}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.fld{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute)}
+.fld input,.fld select{font-size:15px;color:var(--ink)}
+.stack{display:grid;gap:6px;max-width:300px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px 12px;min-width:min(100%,320px)}
+.meta .wide{grid-column:1/-1}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:30px 0 10px;gap:10px;flex-wrap:wrap}
+.sec h2{font-size:22px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.s{padding:4px 9px;font-size:13px}
+.ob{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;display:grid;grid-template-columns:230px 1fr;break-inside:avoid}
+.ph{padding:12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ph .img{aspect-ratio:4/3;border-radius:6px;background:var(--soft);border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:13px;text-align:center;padding:6px}
+.ph img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ob-b{padding:12px 14px;min-width:0}
+.ob-h{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ob-h input{font:800 20px "Bricolage Grotesque",Figtree,sans-serif;flex:1}
+.var{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.var-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.var-h .vn{font-weight:700;width:150px}
+.var-h .vq{width:64px}
+.var-h .vt{margin-left:auto;font-weight:800;font-size:17px}
+.ln{display:grid;grid-template-columns:minmax(140px,1.2fr) 62px minmax(0,2fr) 92px 100px 26px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--line)}
+.ln .d{font-size:12.5px;color:var(--mute)}
+.ln .pu,.ln .st{text-align:right;font-variant-numeric:tabular-nums}
+.x{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;line-height:1}
+.x:hover{color:var(--acc)}
+.cols{display:grid;grid-template-columns:minmax(140px,1.2fr) 62px minmax(0,2fr) 92px 100px 26px;gap:6px;font-size:12px;color:var(--mute);padding-bottom:2px}
+.cols span:nth-child(4),.cols span:nth-child(5){text-align:right}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tot{margin-left:auto;max-width:360px;display:grid;gap:6px;margin-top:18px}
+.tot div{display:flex;justify-content:space-between;gap:12px}
+.tot .g{font:800 26px "Bricolage Grotesque",Figtree,sans-serif;border-top:2px solid var(--ink);padding-top:6px}
+.tot input{width:70px;text-align:right}
+textarea{width:100%;min-height:130px;resize:vertical}
+details{margin-top:30px}
+summary{cursor:pointer;font:600 22px "Bricolage Grotesque",Figtree,sans-serif}
+.kr{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2.4fr) 100px 26px;gap:6px;margin-bottom:6px}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 12px}
+.empty{color:var(--mute);padding:10px 0}
+.back{display:none;position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5}
+.pv .back{display:block}
+.pv .no-pv{display:none!important}
+.pv input,.pv select,.pv textarea{border-color:transparent;background:transparent;appearance:none;-webkit-appearance:none;padding-left:0;resize:none}
+.pv .ph .img{border-style:solid}
+.pv .ob-h input{padding:0}
+.pv .var-h .vq{width:auto}
+@media print{.back{display:none!important}.no-pv{display:none!important}input,select,textarea{border-color:transparent;background:transparent;appearance:none}body{background:#fff}.ob,.box{break-inside:avoid}}
+@media (max-width:720px){
+.brand h1{font-size:42px}
+.ob{grid-template-columns:1fr}.ph{border-right:0;border-bottom:1px solid var(--line)}
+.cols{display:none}
+.ln{grid-template-columns:1fr 64px 1fr 1fr 26px;grid-template-areas:"s s s s x" "q d d d d" "q pu pu st st"}
+.ln select{grid-area:s}.ln .q{grid-area:q}.ln .d{grid-area:d}.ln .pu{grid-area:pu;text-align:left}.ln .st{grid-area:st}.ln .x{grid-area:x}
+.kr{grid-template-columns:1fr 90px 26px}.kr input:nth-child(2){grid-column:1/-1;order:3}
+}
+</style>
+</head>
+<body>
+<button class="btn p back" data-act="pv" id="back">Volver a editar</button>
+<div class="wrap" id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+var KEY="bistos-presupuesto-v1",map={o:"obst",v:"vars",l:"lines",x:"extras",k:"catalog"};
+var uid=function(){return Math.random().toString(36).slice(2,8)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+function seed(){
+  var cs=[["Parante","Parante de madera pintado, con base y soportes para palos.",370],["Palo 350 cm","Palo de madera de 350 cm, pintado a rayas.",120],["Reja 350 cm","Reja decorativa de 350 cm para bajo el palo inferior.",150],["Relleno","Pieza de relleno decorativa pintada.",80],["Tabla 350 cm","Tabla de 350 cm pintada.",150],["Cuchara blanca 20 mm","Cuchara blanca para palo de 20 mm.",15],["Cuchara amarilla 18 mm","Cuchara amarilla para palo de 18 mm.",21.5],["Cuchara de seguridad","Cuchara de seguridad con desprendimiento.",55],["Juego de números 1-15, 2A, 2B, 1C","Juego de números para pista, del 1 al 15 más 2A, 2B y 1C.",990],["Bandera blanca","Bandera blanca para parante.",7.5],["Bandera roja","Bandera roja para parante.",7.5]];
+  var cat=cs.map(function(c,i){return{id:"c"+i,name:c[0],desc:c[1],price:c[2]}});
+  return{meta:{loc:"[Localidad, Argentina]",tel:"[Teléfono]",mail:"[Email o Instagram]",num:"0001",fecha:new Date().toISOString().slice(0,10),val:15,mon:"USD",cli:""},
+    catalog:cat,iva:21,
+    obst:[{name:"Modelo 1 (ejemplo)",img:"",vars:[
+      {name:"Vertical",qty:1,lines:[{item:"c0",qty:2},{item:"c1",qty:5},{item:"c2",qty:1}]},
+      {name:"Oxer",qty:1,lines:[{item:"c0",qty:4},{item:"c1",qty:6},{item:"c2",qty:1}]}]}],
+    extras:[{item:"c5",qty:60},{item:"c8",qty:1},{item:"c9",qty:20}],
+    conds:"Los precios no incluyen IVA.\nForma de pago: 50% al realizar la orden de compra + 50% antes de la entrega.\nPlazo de entrega: [definir] días desde la fecha de pago.\nLugar de entrega o retiro: [definir].\nFlete e instalación: [incluidos / no incluidos]."};
+}
+var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.catalog)S=seed();
+var warned=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;var w=document.getElementById("warn");if(w)w.hidden=false}}}
+function cat(id){return S.catalog.filter(function(c){return c.id===id})[0]||{name:"",desc:"Elegí un artículo del catálogo.",price:0}}
+function money(n){try{return new Intl.NumberFormat("es-AR",{style:"currency",currency:S.meta.mon}).format(n)}catch(e){return n.toFixed(2)}}
+function walk(a){var cur=S;for(var i=0;i<a.length-2;i+=2){cur=cur[map[a[i]]][+a[i+1]]}return[cur[map[a[a.length-2]]],+a[a.length-1]]}
+function get(p){var r=walk(p.split("."));return r[0][r[1]]}
+function opts(sel){return'<option value="">Elegir artículo</option>'+S.catalog.map(function(c){return'<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(c.name)+"</option>"}).join("")}
+function line(p,l){var c=cat(l.item);return'<div class="ln"><select data-p="'+p+'" data-f="item" aria-label="Artículo">'+opts(l.item)+'</select><input class="q" type="number" min="0" step="1" value="'+l.qty+'" data-p="'+p+'" data-f="qty" aria-label="Cantidad"><span class="d">'+esc(c.desc)+'</span><span class="pu" data-pu="'+p+'"></span><b class="st" data-st="'+p+'"></b><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar" aria-label="Quitar línea">×</button></div>'}
+var COLS='<div class="cols"><span>Artículo</span><span>Cant.</span><span>Descripción</span><span>Precio unit.</span><span>Subtotal</span><span></span></div>';
+function obst(o,i){
+  var p="o."+i;
+  var img=o.img?'<img src="'+o.img+'" alt="Render de '+esc(o.name)+'">':"Sin render";
+  var vars=o.vars.map(function(v,j){var vp=p+".v."+j;
+    return'<div class="var"><div class="var-h"><input class="vn" value="'+esc(v.name)+'" data-p="'+vp+'" data-f="name" aria-label="Variante"><label class="fld" style="flex-direction:row;align-items:center;gap:6px">Cantidad <input class="vq" type="number" min="0" step="1" value="'+v.qty+'" data-p="'+vp+'" data-f="qty"></label><button class="btn s no-pv" data-act="addl" data-p="'+vp+'">Agregar artículo</button><button class="x no-pv" data-act="del" data-p="'+vp+'" title="Quitar variante" aria-label="Quitar variante">×</button><span class="vt" data-vt="'+vp+'"></span></div>'+COLS+v.lines.map(function(l,k){return line(vp+".l."+k,l)}).join("")+"</div>"}).join("");
+  return'<section class="ob"><div class="ph"><div class="img">'+img+'</div><label class="btn s no-pv" style="text-align:center">'+(o.img?"Cambiar render":"Cargar render")+'<input type="file" accept="image/*" hidden data-img="'+p+'"></label></div><div class="ob-b"><div class="ob-h"><input value="'+esc(o.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre del obstáculo"><button class="btn s no-pv" data-act="addv" data-p="'+p+'">Agregar variante</button><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar obstáculo" aria-label="Quitar obstáculo">×</button></div>'+vars+"</div></section>"}
+function render(){
+  var m=S.meta;
+  function f(k,l,t,cls){return'<label class="fld '+(cls||"")+'">'+l+'<input '+(t||"")+' value="'+esc(m[k])+'" data-p="m" data-f="'+k+'"></label>'}
+  document.getElementById("app").innerHTML=
+  '<div class="top"><div class="brand"><h1>BISTOS</h1><p>Obstáculos de salto ecuestre</p><div class="stack">'+f("loc","Localidad")+f("tel","Teléfono")+f("mail","Email o Instagram")+'</div></div>'+
+  '<div class="meta">'+f("num","Presupuesto Nº")+f("fecha","Fecha",'type="date"')+f("val","Validez (días)",'type="number" min="0"')+
+  '<label class="fld">Moneda<select data-p="m" data-f="mon"><option'+(m.mon==="USD"?" selected":"")+'>USD</option><option'+(m.mon==="ARS"?" selected":"")+'>ARS</option></select></label>'+f("cli","Cliente","",'wide')+'</div></div>'+
+  '<div class="pole" aria-hidden="true"></div>'+
+  '<p id="warn" class="hint" hidden>Las fotos ocupan mucho espacio y no se pudo guardar todo en este navegador. Probá con menos renders.</p>'+
+  '<div class="sec"><h2>Obstáculos</h2><span class="no-pv"><button class="btn" data-act="pv">Vista previa</button> <button class="btn" data-act="pdf">Descargar PDF</button> <button class="btn p" data-act="addo">Agregar obstáculo</button></span></div>'+
+  (S.obst.length?S.obst.map(obst).join(""):'<p class="empty">Todavía no hay obstáculos. Agregá el primero.</p>')+
+  '<div class="sec"><h2>Extras</h2><button class="btn no-pv" data-act="addx">Agregar extra</button></div><div class="box">'+COLS+S.extras.map(function(l,k){return line("x."+k,l)}).join("")+'</div>'+
+  '<div class="tot"><div><span>Subtotal obstáculos</span><span id="so"></span></div><div><span>Subtotal extras</span><span id="sx"></span></div><div><span>Total sin IVA</span><b id="sn"></b></div>'+
+  '<div><span>IVA (%) <input type="number" min="0" step="0.5" value="'+S.iva+'" data-p="s" data-f="iva" aria-label="IVA en porcentaje"></span><span id="iv"></span></div><div class="g"><span>Total</span><span id="tt"></span></div></div>'+
+  '<div class="no-pv" style="text-align:right;margin-top:14px"><button class="btn p" data-act="pdf">Descargar PDF del presupuesto</button><p class="hint" id="pdfmsg"></p></div>'+
+  '<div class="sec"><h2>Condiciones comerciales</h2></div><textarea data-p="s" data-f="conds" aria-label="Condiciones comerciales">'+esc(S.conds)+'</textarea>'+
+  '<details class="no-pv"><summary>Catálogo de artículos</summary><p class="hint">Estos artículos aparecen en las listas de cada obstáculo. Los precios y descripciones son de ejemplo: reemplazalos por los tuyos. Si cambiás un precio, se actualizan todos los presupuestos.</p>'+
+  S.catalog.map(function(c,i){var p="k."+i;return'<div class="kr"><input value="'+esc(c.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre"><input value="'+esc(c.desc)+'" data-p="'+p+'" data-f="desc" aria-label="Descripción"><input type="number" min="0" step="0.01" value="'+c.price+'" data-p="'+p+'" data-f="price" aria-label="Precio"><button class="x" data-act="delk" data-p="'+p+'" title="Quitar" aria-label="Quitar artículo">×</button></div>'}).join("")+
+  '<button class="btn" data-act="addk">Agregar artículo al catálogo</button> <button class="btn" data-act="reset">Volver a los datos de ejemplo</button></details>';
+  calc();
+}
+function q(sel){return document.querySelector(sel)}
+function calc(){
+  var so=0,sx=0;
+  function ln(p,l){var c=cat(l.item),t=l.qty*c.price,a=q('[data-pu="'+p+'"]'),b=q('[data-st="'+p+'"]');if(a)a.textContent=money(c.price);if(b)b.textContent=money(t);return t}
+  S.obst.forEach(function(o,i){o.vars.forEach(function(v,j){var s=0;v.lines.forEach(function(l,k){s+=ln("o."+i+".v."+j+".l."+k,l)});var vt=v.qty*s;so+=vt;var e=q('[data-vt="o.'+i+".v."+j+'"]');if(e)e.textContent=money(vt)})});
+  S.extras.forEach(function(l,k){sx+=ln("x."+k,l)});
+  var sn=so+sx,iv=sn*S.iva/100;
+  q("#so").textContent=money(so);q("#sx").textContent=money(sx);q("#sn").textContent=money(sn);q("#iv").textContent=money(iv);q("#tt").textContent=money(sn+iv);
+}
+function setv(t){
+  var p=t.dataset.p,f=t.dataset.f,v=t.type==="number"?(parseFloat(t.value)||0):t.value;
+  var o=p==="m"?S.meta:p==="s"?S:get(p);o[f]=v;
+}
+var root=document.getElementById("app");
+root.addEventListener("input",function(e){var t=e.target;if(!t.dataset.f||t.tagName==="SELECT")return;setv(t);save();calc()});
+root.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.dataset.img){var file=t.files[0];if(!file)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);get(t.dataset.img).img=c.toDataURL("image/jpeg",0.78);save();render()};im.src=fr.result};fr.readAsDataURL(file);return}
+  if(!t.dataset.f)return;
+  setv(t);save();
+  if(t.tagName==="SELECT"||t.dataset.p.charAt(0)==="k")render();else calc();
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var a=b.dataset.act,p=b.dataset.p,first=S.catalog[0]?S.catalog[0].id:"";
+  if(a==="pdf"){makePdf();return}
+  if(a==="pv"){document.body.classList.toggle("pv");window.scrollTo(0,0);return}
+  if(a==="addo")S.obst.push({name:"Modelo "+(S.obst.length+1),img:"",vars:[{name:"Vertical",qty:1,lines:[{item:first,qty:1}]}]});
+  else if(a==="addv")get(p).vars.push({name:"Oxer",qty:1,lines:[{item:first,qty:1}]});
+  else if(a==="addl")get(p).lines.push({item:first,qty:1});
+  else if(a==="addx")S.extras.push({item:first,qty:1});
+  else if(a==="addk")S.catalog.push({id:"c"+uid(),name:"Artículo nuevo",desc:"",price:0});
+  else if(a==="del"||a==="delk"){var r=walk(p.split("."));r[0].splice(r[1],1)}
+  else if(a==="reset"){S=seed()}
+  save();render();
+});
+var wasPv=false;
+function pm(n){return money(n).replace(/[\u00a0\u202f]/g," ")}
+function sumL(v){return v.lines.reduce(function(a,l){return a+l.qty*cat(l.item).price},0)}
+function makePdf(){
+  var J=window.jspdf,msg=q("#pdfmsg");
+  if(!J||!J.jsPDF){if(msg)msg.textContent="No se pudo cargar el generador de PDF. Revisá la conexión y recargá la página.";return}
+  if(msg)msg.textContent="";
+  var doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,M=14,y=16,m=S.meta,ACC=[200,53,43],INK=[29,36,32],MUT=[102,112,104],GR=[233,236,229];
+  function ink(){doc.setTextColor(INK[0],INK[1],INK[2])}
+  function mut(){doc.setTextColor(MUT[0],MUT[1],MUT[2])}
+  function need(h){if(y+h>282){doc.addPage();y=16}}
+  doc.setFont("helvetica","bold");doc.setFontSize(26);ink();doc.text("BISTOS",M,y+6);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);mut();
+  doc.text("Obstáculos de salto ecuestre",M,y+12);
+  [m.loc,m.tel,m.mail].forEach(function(t,i){doc.text(String(t||""),M,y+17+i*4)});
+  ink();doc.setFontSize(10);
+  var fe=m.fecha?m.fecha.split("-").reverse().join("/"):"";
+  var rt=["Presupuesto Nº "+m.num,"Fecha: "+fe,"Validez: "+m.val+" días","Moneda: "+m.mon];
+  if(m.cli)rt.push("Cliente: "+m.cli);
+  rt.forEach(function(t,i){doc.text(t,W-M,y+3+i*5,{align:"right"})});
+  y+=32;
+  for(var x=M,i=0;x<W-M;x+=10,i++){if(i%2===0){doc.setFillColor(ACC[0],ACC[1],ACC[2]);doc.rect(x,y,Math.min(10,W-M-x),3,"F")}}
+  doc.setDrawColor(214,218,211);doc.setLineWidth(0.2);doc.rect(M,y,W-2*M,3);
+  y+=11;
+  doc.setFont("helvetica","bold");doc.setFontSize(13);ink();doc.text("PRESUPUESTO SET COMPLETO",M,y);y+=8;
+  var head=[["Artículo","Descripción","Cant.","Precio unit.","Subtotal"]];
+  var tbl={margin:{left:M,right:M},theme:"grid",styles:{fontSize:8.5,cellPadding:1.8,lineColor:[214,218,211],lineWidth:0.1,textColor:INK,valign:"middle"},
+    headStyles:{fillColor:INK,textColor:[255,255,255],fontStyle:"bold"},
+    columnStyles:{0:{cellWidth:42,fontStyle:"bold"},2:{cellWidth:14,halign:"center"},3:{cellWidth:25,halign:"right"},4:{cellWidth:27,halign:"right"}}};
+  function lineRow(l){var c=cat(l.item);return[c.name,c.desc,String(l.qty),pm(c.price),pm(l.qty*c.price)]}
+  var so=0,sx=0;
+  S.obst.forEach(function(o){
+    var iw=0,ih=0;
+    if(o.img){try{var pr=doc.getImageProperties(o.img);iw=62;ih=iw*pr.height/pr.width;if(ih>46){ih=46;iw=ih*pr.width/pr.height}}catch(e){iw=0;ih=0}}
+    need(Math.max(ih,22)+34);
+    var tx=M;
+    if(iw){doc.addImage(o.img,"JPEG",M,y,iw,ih);tx=M+iw+4}
+    doc.setFont("helvetica","bold");doc.setFontSize(13);ink();doc.text(o.name,tx,y+5);
+    doc.setFont("helvetica","normal");doc.setFontSize(9);mut();
+    var ty=y+11,body=[];
+    o.vars.forEach(function(v){
+      var vt=v.qty*sumL(v);so+=vt;
+      doc.text(v.name+" (x"+v.qty+"): "+pm(vt),tx,ty);ty+=5;
+      body.push([{content:v.name+" (cantidad "+v.qty+")",colSpan:4,styles:{fontStyle:"bold",fillColor:GR}},{content:pm(vt),styles:{fontStyle:"bold",halign:"right",fillColor:GR}}]);
+      v.lines.forEach(function(l){body.push(lineRow(l))});
+    });
+    y+=Math.max(ih,ty-y)+3;
+    doc.autoTable(Object.assign({startY:y,head:head,body:body},tbl));
+    y=doc.lastAutoTable.finalY+9;
+  });
+  if(S.extras.length){
+    need(40);
+    doc.setFont("helvetica","bold");doc.setFontSize(13);ink();doc.text("Extras",M,y);y+=3;
+    doc.autoTable(Object.assign({startY:y,head:head,body:S.extras.map(function(l){sx+=l.qty*cat(l.item).price;return lineRow(l)})},tbl));
+    y=doc.lastAutoTable.finalY+9;
+  }
+  var sn=so+sx,iv=sn*S.iva/100,tt=sn+iv;
+  need(52);
+  var LX=W-M-84;
+  [["Subtotal obstáculos",pm(so)],["Subtotal extras",pm(sx)],["Total sin IVA",pm(sn)],["IVA ("+S.iva+"%)",pm(iv)]].forEach(function(r){
+    doc.setFont("helvetica","normal");doc.setFontSize(10);ink();doc.text(r[0],LX,y);doc.text(r[1],W-M,y,{align:"right"});y+=6});
+  doc.setDrawColor(INK[0],INK[1],INK[2]);doc.setLineWidth(0.5);doc.line(LX,y-3,W-M,y-3);y+=3;
+  doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("TOTAL",LX,y);doc.text(pm(tt),W-M,y,{align:"right"});y+=12;
+  need(20);
+  doc.setFont("helvetica","bold");doc.setFontSize(11);ink();doc.text("Condiciones comerciales",M,y);y+=6;
+  doc.setFont("helvetica","normal");doc.setFontSize(9);
+  doc.splitTextToSize(String(S.conds||"")+"\nValidez del presupuesto: "+m.val+" días desde la fecha de emisión.",W-2*M).forEach(function(t){need(5);doc.text(t,M,y);y+=4.5});
+  var n=doc.getNumberOfPages();
+  for(var p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);mut();doc.text("BISTOS - "+String(m.loc||""),M,291);doc.text("Página "+p+" de "+n,W-M,291,{align:"right"})}
+  doc.save(("Presupuesto-BISTOS-"+(m.num||"")+(m.cli?"-"+m.cli:"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\-]+/g,"_")+".pdf");
+}
+window.addEventListener("beforeprint",function(){wasPv=document.body.classList.contains("pv");document.body.classList.add("pv")});window.addEventListener("afterprint",function(){if(!wasPv)document.body.classList.remove("pv")});
+render();
+</script>
+</body>
+</html>
