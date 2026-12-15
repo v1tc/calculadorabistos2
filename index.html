@@ -116,7 +116,7 @@ function money(n){try{return new Intl.NumberFormat("es-AR",{style:"currency",cur
 function walk(a){var cur=S;for(var i=0;i<a.length-2;i+=2){cur=cur[map[a[i]]][+a[i+1]]}return[cur[map[a[a.length-2]]],+a[a.length-1]]}
 function get(p){var r=walk(p.split("."));return r[0][r[1]]}
 function opts(sel){return'<option value="">Elegir artículo</option>'+S.catalog.map(function(c){return'<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(c.name)+"</option>"}).join("")}
-function line(p,l){var c=cat(l.item);return'<div class="ln"><select data-p="'+p+'" data-f="item" aria-label="Artículo">'+opts(l.item)+'</select><input class="q" type="number" min="0" step="1" value="'+l.qty+'" data-p="'+p+'" data-f="qty" aria-label="Cantidad"><span class="d">'+esc(c.desc)+'</span><input class="pu" type="number" min="0" step="0.01" value="'+pr(l)+'" data-p="'+p+'" data-f="p" aria-label="Precio unitario"><b class="st" data-st="'+p+'"></b><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar" aria-label="Quitar línea">×</button></div>'}
+function line(p,l){var c=cat(l.item);return'<div class="ln"><select data-p="'+p+'" data-f="item" aria-label="Artículo">'+opts(l.item)+'</select><input class="q" type="number" min="0" step="1" value="'+l.qty+'" data-p="'+p+'" data-f="qty" aria-label="Cantidad"><span class="d" data-d="'+p+'">'+esc(c.desc)+'</span><input class="pu" type="number" min="0" step="0.01" value="'+pr(l)+'" data-p="'+p+'" data-f="p" aria-label="Precio unitario"><b class="st" data-st="'+p+'"></b><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar" aria-label="Quitar línea">×</button></div>'}
 var COLS='<div class="cols"><span>Artículo</span><span>Cant.</span><span>Descripción</span><span>Precio unit.</span><span>Subtotal</span><span></span></div>';
 function obst(o,i){
   var p="o."+i;
@@ -124,8 +124,12 @@ function obst(o,i){
   var vars=o.vars.map(function(v,j){var vp=p+".v."+j;
     return'<div class="var"><div class="var-h"><input class="vn" value="'+esc(v.name)+'" data-p="'+vp+'" data-f="name" aria-label="Variante"><label class="fld" style="flex-direction:row;align-items:center;gap:6px">Cantidad <input class="vq" type="number" min="0" step="1" value="'+v.qty+'" data-p="'+vp+'" data-f="qty"></label><button class="btn s no-pv" data-act="addl" data-p="'+vp+'">Agregar artículo</button><button class="x no-pv" data-act="del" data-p="'+vp+'" title="Quitar variante" aria-label="Quitar variante">×</button><span class="vt" data-vt="'+vp+'"></span></div>'+COLS+v.lines.map(function(l,k){return line(vp+".l."+k,l)}).join("")+"</div>"}).join("");
   return'<section class="ob"><div class="ph"><div class="img">'+img+'</div><label class="btn s no-pv" style="text-align:center">'+(o.img?"Cambiar render":"Cargar render")+'<input type="file" accept="image/*" hidden data-img="'+p+'"></label></div><div class="ob-b"><div class="ob-h"><input value="'+esc(o.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre del obstáculo"><button class="btn s no-pv" data-act="addv" data-p="'+p+'">Agregar variante</button><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar obstáculo" aria-label="Quitar obstáculo">×</button></div>'+vars+"</div></section>"}
+function refreshCat(){
+  document.querySelectorAll('select[data-f="item"]').forEach(function(sl){sl.innerHTML=opts(sl.value)});
+  document.querySelectorAll('[data-d]').forEach(function(e){e.textContent=cat(get(e.dataset.d).item).desc});
+}
 function render(){
-  var m=S.meta;
+  var m=S.meta,dd=q("details"),was=dd&&dd.open;
   function f(k,l,t,cls){return'<label class="fld '+(cls||"")+'">'+l+'<input '+(t||"")+' value="'+esc(m[k])+'" data-p="m" data-f="'+k+'"></label>'}
   document.getElementById("app").innerHTML=
   '<div class="top"><div class="brand"><h1>BISTOS</h1><p>Jumping Fences</p><div class="stack">'+f("loc","Localidad")+f("tel","Teléfono")+f("mail","Email o Instagram")+'</div></div>'+
@@ -143,6 +147,7 @@ function render(){
   '<details class="no-pv"><summary>Catálogo de artículos</summary><p class="hint">Estos artículos aparecen en las listas de cada obstáculo. Los precios y descripciones son de ejemplo: reemplazalos por los tuyos. Si cambiás un precio, se actualizan todos los presupuestos.</p>'+
   S.catalog.map(function(c,i){var p="k."+i;return'<div class="kr"><input value="'+esc(c.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre"><input value="'+esc(c.desc)+'" data-p="'+p+'" data-f="desc" aria-label="Descripción"><input type="number" min="0" step="0.01" value="'+c.price+'" data-p="'+p+'" data-f="price" aria-label="Precio"><button class="x" data-act="delk" data-p="'+p+'" title="Quitar" aria-label="Quitar artículo">×</button></div>'}).join("")+
   '<button class="btn" data-act="addk">Agregar artículo al catálogo</button> <button class="btn" data-act="reset">Volver a los datos de ejemplo</button></details>';
+  if(was)q("details").open=true;
   calc();
 }
 function q(sel){return document.querySelector(sel)}
@@ -159,13 +164,13 @@ function setv(t){
   var o=p==="m"?S.meta:p==="s"?S:get(p);o[f]=v;
 }
 var root=document.getElementById("app");
-root.addEventListener("input",function(e){var t=e.target;if(!t.dataset.f||t.tagName==="SELECT")return;setv(t);save();calc()});
+root.addEventListener("input",function(e){var t=e.target;if(!t.dataset.f||t.tagName==="SELECT")return;setv(t);save();calc();if(t.dataset.p.charAt(0)==="k")refreshCat()});
 root.addEventListener("change",function(e){
   var t=e.target;
   if(t.dataset.img){var file=t.files[0];if(!file)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);get(t.dataset.img).img=c.toDataURL("image/jpeg",0.78);save();render()};im.src=fr.result};fr.readAsDataURL(file);return}
   if(!t.dataset.f)return;
   setv(t);if(t.dataset.f==="item")delete get(t.dataset.p).p;save();
-  if(t.tagName==="SELECT"||t.dataset.p.charAt(0)==="k")render();else calc();
+  if(t.tagName==="SELECT")render();else if(t.dataset.p.charAt(0)==="k"){refreshCat();calc()}else calc();
 });
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;
