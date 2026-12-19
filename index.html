@@ -64,7 +64,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 textarea{width:100%;min-height:130px;resize:vertical}
 details{margin-top:30px}
 summary{cursor:pointer;font:600 17px Orbitron,Figtree,sans-serif}
-.kr{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2.4fr) 100px 26px;gap:6px;margin-bottom:6px}
+.kr{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2.4fr) 100px 46px 26px;gap:6px;margin-bottom:6px;align-items:center}
+.kt{position:relative;height:36px;border:1px dashed var(--line);border-radius:6px;display:grid;place-items:center;cursor:pointer;overflow:hidden;font-size:20px;color:var(--mute);background:var(--soft)}
+.kt img{width:100%;height:100%;object-fit:cover}
+.kd{position:absolute;top:0;right:0;border:0;background:rgba(0,0,0,.55);color:#fff;width:16px;height:16px;line-height:14px;font-size:12px;cursor:pointer;padding:0}
 .hint{color:var(--mute);font-size:13px;margin:6px 0 12px}
 .empty{color:var(--mute);padding:10px 0}
 .back{display:none;position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5}
@@ -81,7 +84,7 @@ summary{cursor:pointer;font:600 17px Orbitron,Figtree,sans-serif}
 .cols{display:none}
 .ln{grid-template-columns:1fr 64px 1fr 1fr 26px;grid-template-areas:"s s s s x" "q d d d d" "q pu pu st st"}
 .ln select{grid-area:s}.ln .q{grid-area:q}.ln .d{grid-area:d}.ln .pu{grid-area:pu;text-align:left}.ln .st{grid-area:st}.ln .x{grid-area:x}
-.kr{grid-template-columns:1fr 90px 26px}.kr input:nth-child(2){grid-column:1/-1;order:3}
+.kr{grid-template-columns:1fr 90px 46px 26px}.kr input:nth-child(2){grid-column:1/-1;order:3}
 }
 
 </style>
@@ -111,6 +114,8 @@ var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.catalog)S=seed();
 var warned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;var w=document.getElementById("warn");if(w)w.hidden=false}}}
+function eimg(o){if(o.img)return o.img;var v=o.vars[0],l=v&&v.lines[0];return l?(cat(l.item).img||""):""}
+function shrink(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.78))};im.src=fr.result};fr.readAsDataURL(file)}
 function pr(l){return l.p!=null?l.p:cat(l.item).price}
 function cat(id){return S.catalog.filter(function(c){return c.id===id})[0]||{name:"",desc:"Elegí un artículo del catálogo.",price:0}}
 function money(n){try{return new Intl.NumberFormat("es-AR",{style:"currency",currency:S.meta.mon}).format(n)}catch(e){return n.toFixed(2)}}
@@ -121,10 +126,10 @@ function line(p,l){var c=cat(l.item);return'<div class="ln"><select data-p="'+p+
 var COLS='<div class="cols"><span>Artículo</span><span>Cant.</span><span>Descripción</span><span>Precio unit.</span><span>Subtotal</span><span></span></div>';
 function obst(o,i){
   var p="o."+i;
-  var img=o.img?'<img src="'+o.img+'" alt="Render de '+esc(o.name)+'">':"Sin render";
+  var ei=eimg(o),img=ei?'<img src="'+ei+'" alt="Render de '+esc(o.name)+'">':"Sin render";
   var vars=o.vars.map(function(v,j){var vp=p+".v."+j;
     return'<div class="var">'+(o.vars.length>1?'<div class="var-h"><button class="x no-pv" data-act="del" data-p="'+vp+'" title="Quitar variante" aria-label="Quitar variante">×</button><span class="vt" data-vt="'+vp+'"></span></div>':"")+COLS+v.lines.map(function(l,k){return line(vp+".l."+k,l)}).join("")+"</div>"}).join("");
-  return'<section class="ob"><div class="ph"><div class="img">'+img+'</div><label class="btn s no-pv" style="text-align:center">'+(o.img?"Cambiar render":"Cargar render")+'<input type="file" accept="image/*" hidden data-img="'+p+'"></label></div><div class="ob-b"><div class="ob-h"><input value="'+esc(o.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre del obstáculo"><button class="btn s no-pv" data-act="addv" data-p="'+p+'">Agregar variante</button><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar obstáculo" aria-label="Quitar obstáculo">×</button></div>'+vars+"</div></section>"}
+  return'<section class="ob"><div class="ph"><div class="img">'+img+'</div><label class="btn s no-pv" style="text-align:center">'+(ei?"Cambiar render":"Cargar render")+'<input type="file" accept="image/*" hidden data-img="'+p+'"></label>'+(o.img?'<button class="btn s no-pv" data-act="rmimg" data-p="'+p+'">Quitar imagen</button>':"")+'</div><div class="ob-b"><div class="ob-h"><input value="'+esc(o.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre del obstáculo"><button class="btn s no-pv" data-act="addv" data-p="'+p+'">Agregar variante</button><button class="x no-pv" data-act="del" data-p="'+p+'" title="Quitar obstáculo" aria-label="Quitar obstáculo">×</button></div>'+vars+"</div></section>"}
 function refreshCat(){
   document.querySelectorAll('select[data-f="item"]').forEach(function(sl){sl.innerHTML=opts(sl.value)});
   document.querySelectorAll('[data-d]').forEach(function(e){e.textContent=cat(get(e.dataset.d).item).desc});
@@ -145,8 +150,8 @@ function render(){
   '<div><span>IVA (%) <input type="number" min="0" step="0.5" value="'+S.iva+'" data-p="s" data-f="iva" aria-label="IVA en porcentaje"></span><span id="iv"></span></div><div class="g"><span>Total</span><span id="tt"></span></div></div>'+
   '<div class="no-pv" style="text-align:right;margin-top:14px"><button class="btn p" data-act="pdf">Descargar PDF del presupuesto</button><p class="hint" id="pdfmsg"></p></div>'+
   '<div class="sec"><h2>Condiciones comerciales</h2></div><textarea data-p="s" data-f="conds" aria-label="Condiciones comerciales">'+esc(S.conds)+'</textarea>'+
-  '<details class="no-pv"><summary>Catálogo de artículos</summary><p class="hint">Estos artículos aparecen en las listas de cada obstáculo. Los precios y descripciones son de ejemplo: reemplazalos por los tuyos. Si cambiás un precio, se actualizan todos los presupuestos.</p>'+
-  S.catalog.map(function(c,i){var p="k."+i;return'<div class="kr"><input value="'+esc(c.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre"><input value="'+esc(c.desc)+'" data-p="'+p+'" data-f="desc" aria-label="Descripción"><input type="number" min="0" step="0.01" value="'+c.price+'" data-p="'+p+'" data-f="price" aria-label="Precio"><button class="x" data-act="delk" data-p="'+p+'" title="Quitar" aria-label="Quitar artículo">×</button></div>'}).join("")+
+  '<details class="no-pv"><summary>Catálogo de artículos</summary><p class="hint">Estos artículos aparecen en las listas de cada obstáculo. El recuadro con + de cada fila es la imagen por defecto del artículo: se usa como render de los obstáculos que lo lleven, salvo que cargues otra en el obstáculo. Los precios y descripciones son de ejemplo: reemplazalos por los tuyos. Si cambiás un precio, se actualizan todos los presupuestos.</p>'+
+  S.catalog.map(function(c,i){var p="k."+i;return'<div class="kr"><input value="'+esc(c.name)+'" data-p="'+p+'" data-f="name" aria-label="Nombre"><input value="'+esc(c.desc)+'" data-p="'+p+'" data-f="desc" aria-label="Descripción"><input type="number" min="0" step="0.01" value="'+c.price+'" data-p="'+p+'" data-f="price" aria-label="Precio"><label class="kt" title="Imagen por defecto del artículo">'+(c.img?'<img src="'+c.img+'" alt=""><button class="kd" data-act="kimgdel" data-p="'+p+'" aria-label="Quitar imagen">×</button>':"+")+'<input type="file" accept="image/*" hidden data-kimg="'+p+'"></label><button class="x" data-act="delk" data-p="'+p+'" title="Quitar" aria-label="Quitar artículo">×</button></div>'}).join("")+
   '<button class="btn" data-act="addk">Agregar artículo al catálogo</button> <button class="btn" data-act="reset">Volver a los datos de ejemplo</button><div style="margin-top:10px"><button class="btn" data-act="expk">Exportar catálogo</button> <label class="btn">Importar catálogo<input type="file" accept="application/json,.json" hidden data-impk="1"></label><p class="hint" id="kmsg"></p></div></details>';
   if(was)q("details").open=true;
   calc();
@@ -174,13 +179,14 @@ root.addEventListener("change",function(e){
       try{var d=JSON.parse(jr.result),arr=Array.isArray(d)?d:d.catalog;
         if(Array.isArray(arr)&&arr.length){
           arr.forEach(function(c){if(!c||!c.name)return;
-            var it={id:typeof c.id==="string"&&c.id?c.id:"c"+uid(),name:String(c.name),desc:String(c.desc||""),price:parseFloat(c.price)||0};
+            var it={id:typeof c.id==="string"&&c.id?c.id:"c"+uid(),name:String(c.name),desc:String(c.desc||""),price:parseFloat(c.price)||0,img:typeof c.img==="string"&&c.img.indexOf("data:image/jpeg")===0?c.img:""};
             var k=S.catalog.map(function(x){return x.id}).indexOf(it.id);
             if(k>=0)S.catalog[k]=it;else S.catalog.push(it);n++});
           if(n){save();render();msg="Se importaron "+n+" artículos."}
         }}catch(err){}
       var km=q("#kmsg");if(km)km.textContent=msg};
     jr.readAsText(jf);t.value="";return}
+  if(t.dataset.kimg){var kf=t.files[0];if(!kf)return;shrink(kf,function(d){get(t.dataset.kimg).img=d;save();render()});return}
   if(t.dataset.img){var file=t.files[0];if(!file)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);get(t.dataset.img).img=c.toDataURL("image/jpeg",0.78);save();render()};im.src=fr.result};fr.readAsDataURL(file);return}
   if(!t.dataset.f)return;
   setv(t);if(t.dataset.f==="item"){delete get(t.dataset.p).p;var mm=/^o\.(\d+)\.v\.0\.l\.0$/.exec(t.dataset.p);if(mm&&t.value)S.obst[+mm[1]].name=cat(t.value).name}save();
@@ -189,6 +195,7 @@ root.addEventListener("change",function(e){
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;
   var a=b.dataset.act,p=b.dataset.p,first=S.catalog[0]?S.catalog[0].id:"";
+  if(a==="kimgdel")e.preventDefault();
   if(a==="pdf"){makePdf();return}
   if(a==="expk"){
     var bl=new Blob([JSON.stringify({bistos:"catalogo",catalog:S.catalog},null,1)],{type:"application/json"}),an=document.createElement("a");
@@ -201,6 +208,7 @@ document.addEventListener("click",function(e){
   else if(a==="addl")get(p).lines.push({item:first,qty:1});
   else if(a==="addk")S.catalog.push({id:"c"+uid(),name:"Artículo nuevo",desc:"",price:0});
   else if(a==="del"||a==="delk"){var r=walk(p.split("."));r[0].splice(r[1],1)}
+  else if(a==="rmimg"||a==="kimgdel"){delete get(p).img}
   else if(a==="reset"){S=seed()}
   save();render();
 });
@@ -241,10 +249,10 @@ function makePdf(){
   var so=0,sx=0;
   S.obst.forEach(function(o){
     var iw=0,ih=0;
-    if(o.img){try{var pr=doc.getImageProperties(o.img);iw=62;ih=iw*pr.height/pr.width;if(ih>46){ih=46;iw=ih*pr.width/pr.height}}catch(e){iw=0;ih=0}}
+    var im=eimg(o);if(im){try{var pr=doc.getImageProperties(im);iw=62;ih=iw*pr.height/pr.width;if(ih>46){ih=46;iw=ih*pr.width/pr.height}}catch(e){iw=0;ih=0}}
     need(Math.max(ih,22)+34);
     var tx=M;
-    if(iw){doc.addImage(o.img,"JPEG",M,y,iw,ih);tx=M+iw+4}
+    if(iw){doc.addImage(im,"JPEG",M,y,iw,ih);tx=M+iw+4}
     doc.setFont("helvetica","bold");doc.setFontSize(13);ink();doc.text(o.name,tx,y+5);
     doc.setFont("helvetica","normal");doc.setFontSize(9);mut();
     var ty=y+11,body=[];
